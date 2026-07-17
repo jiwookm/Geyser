@@ -103,6 +103,14 @@ public class LoginEncryptionUtils {
 
             IdentityData extraData = result.identityClaims().extraData;
             String xuid = extraData.xuid;
+            if (!result.signed()) {
+                // An unsigned chain (only accepted when validate-bedrock-login is
+                // disabled) can claim any XUID — including another player's, or a
+                // constant shared by every signed-out client. It verifies nobody,
+                // so treat it as absent rather than trusting it for identity
+                // lookups such as the duplicate-login check.
+                xuid = "";
+            }
             if (geyser.config().advanced().bedrock().useWaterdogpeForwarding()) {
                 String waterdogIp = data.getWaterdogIp();
                 String waterdogXuid = data.getWaterdogXuid();

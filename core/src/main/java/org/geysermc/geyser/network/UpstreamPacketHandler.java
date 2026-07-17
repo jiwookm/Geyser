@@ -208,7 +208,12 @@ public class UpstreamPacketHandler extends LoggingPacketHandler {
             return PacketSignal.HANDLED;
         }
 
-        if (geyser.getSessionManager().isXuidAlreadyPending(session.xuid()) || geyser.getSessionManager().sessionByXuid(session.xuid()) != null) {
+        // Clients without a linked Xbox account (auth-type offline with
+        // validate-bedrock-login disabled) all present an empty XUID — it
+        // identifies nobody, so it cannot be used to detect duplicate logins.
+        String xuid = session.xuid();
+        if (xuid != null && !xuid.isEmpty()
+                && (geyser.getSessionManager().isXuidAlreadyPending(xuid) || geyser.getSessionManager().sessionByXuid(xuid) != null)) {
             session.disconnect(GeyserLocale.getLocaleStringLog("geyser.auth.already_loggedin", session.bedrockUsername()));
             return PacketSignal.HANDLED;
         }
